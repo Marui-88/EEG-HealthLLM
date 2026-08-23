@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+eval_out/
+runs/
+logs/
+wandb/
+pretrained/
+weights/EEG-HealthLLM/
+src/data/generated/
+src/data/preprocess/**/processed/
+src/data/preprocess/**/processed*/

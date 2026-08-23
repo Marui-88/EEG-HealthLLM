@@ -1,0 +1,7 @@
+# Additional dependencies for rebuilding task QA data from raw recordings.
+-r requirements.txt
+
+mne>=1.6
+scipy>=1.10
+pandas>=2.0
+openpyxl>=3.1

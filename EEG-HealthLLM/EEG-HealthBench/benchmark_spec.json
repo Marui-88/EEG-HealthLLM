@@ -1,0 +1,54 @@
+{
+  "name": "EEG-HealthBench",
+  "version": "1.0.0",
+  "protocol": "fixed subject-independent train/validation/test split per task",
+  "normalization": "training-data statistics only",
+  "metric_aggregation": "arithmetic mean of task-level metrics across five tasks",
+  "tasks": {
+    "epilepsy": {
+      "dataset": "CHB-MIT",
+      "task": "epileptic seizure detection",
+      "labels": ["no", "yes"],
+      "channels": 21,
+      "sampling_rate_hz": 256,
+      "window_seconds": 11.71875,
+      "expected_samples": {"train": 1782, "val": 442, "test": 496}
+    },
+    "mumtaz": {
+      "dataset": "Mumtaz2017",
+      "task": "major depressive disorder assessment",
+      "labels": ["no", "yes"],
+      "channels": 19,
+      "sampling_rate_hz": 200,
+      "window_seconds": 5,
+      "expected_samples": {"train": 4265, "val": 1427, "test": 1391}
+    },
+    "gad7": {
+      "dataset": "Young-adult EEG (GAD-7)",
+      "task": "anxiety-risk assessment",
+      "labels": ["no", "yes"],
+      "channels": 19,
+      "sampling_rate_hz": 200,
+      "window_seconds": 5,
+      "expected_samples": {"train": 1380, "val": 420, "test": 480}
+    },
+    "phq9": {
+      "dataset": "Young-adult EEG (PHQ-9)",
+      "task": "depressive-symptom risk assessment",
+      "labels": ["no", "yes"],
+      "channels": 19,
+      "sampling_rate_hz": 200,
+      "window_seconds": 5,
+      "expected_samples": {"train": 1140, "val": 360, "test": 360}
+    },
+    "seed": {
+      "dataset": "SEED",
+      "task": "emotional-state assessment",
+      "labels": ["negative", "neutral", "positive"],
+      "channels": 62,
+      "sampling_rate_hz": 200,
+      "window_seconds": 5,
+      "expected_samples": {"train": 36153, "val": 12051, "test": 12051}
+    }
+  }
+}

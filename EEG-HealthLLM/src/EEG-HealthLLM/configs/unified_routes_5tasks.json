@@ -1,0 +1,51 @@
+{
+  "version": 3,
+  "description": "Portable five-task EEG-HealthLLM route configuration.",
+  "routes": {
+    "epilepsy": {
+      "manifest": "manifests/epilepsy.json",
+      "eeg_encoder_checkpoint": "../../../weights/EEG-HealthLLM/eeg_adapters/epilepsy/eeg_encoder.pth",
+      "hf_projector_dir": "../../../weights/EEG-HealthLLM/eeg_adapters/epilepsy/projectors",
+      "eeg_global_mode": "global_plus_seq",
+      "tokens_sequence_length_2N": 186,
+      "insert_global_token": true,
+      "eeg_insert_len": 187
+    },
+    "mumtaz": {
+      "manifest": "manifests/mumtaz.json",
+      "eeg_encoder_checkpoint": "../../../weights/EEG-HealthLLM/eeg_adapters/mumtaz/eeg_encoder.pth",
+      "hf_projector_dir": "../../../weights/EEG-HealthLLM/eeg_adapters/mumtaz/projectors",
+      "eeg_global_mode": "global_plus_seq",
+      "tokens_sequence_length_2N": 62,
+      "insert_global_token": true,
+      "eeg_insert_len": 63
+    },
+    "gad7": {
+      "manifest": "manifests/gad7.json",
+      "eeg_encoder_checkpoint": "../../../weights/EEG-HealthLLM/eeg_adapters/gad7/eeg_encoder.pth",
+      "hf_projector_dir": "../../../weights/EEG-HealthLLM/eeg_adapters/gad7/projectors",
+      "eeg_global_mode": "global_plus_seq",
+      "tokens_sequence_length_2N": 62,
+      "insert_global_token": true,
+      "eeg_insert_len": 63
+    },
+    "phq9": {
+      "manifest": "manifests/phq9.json",
+      "eeg_encoder_checkpoint": "../../../weights/EEG-HealthLLM/eeg_adapters/phq9/eeg_encoder.pth",
+      "hf_projector_dir": "../../../weights/EEG-HealthLLM/eeg_adapters/phq9/projectors",
+      "eeg_global_mode": "global_plus_seq",
+      "tokens_sequence_length_2N": 62,
+      "insert_global_token": true,
+      "eeg_insert_len": 63
+    },
+    "seed": {
+      "manifest": "manifests/seed.json",
+      "eeg_encoder_checkpoint": "../../../weights/EEG-HealthLLM/eeg_adapters/seed/eeg_encoder.pth",
+      "hf_projector_dir": "../../../weights/EEG-HealthLLM/eeg_adapters/seed/projectors",
+      "eeg_global_mode": "global_plus_seq",
+      "tokens_sequence_length_2N": 62,
+      "insert_global_token": true,
+      "eeg_insert_len": 63
+    }
+  }
+}
