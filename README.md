@@ -7,16 +7,17 @@
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-orange)](https://huggingface.co/maruisaa/EEG-HealthLLM)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4.0-ee4c2c.svg)](https://pytorch.org/)
+[![License](https://img.shields.io/badge/License-Research%20Use%20Only-lightgrey.svg)](#license)
 
 </div>
 
-## About
+## 🧠 About
 
 EEG-HealthLLM adapts a multimodal LLM (Phi-3) to five heterogeneous EEG health-assessment tasks through a single language interface. It uses **task-specific EEG adapters** for signal-side alignment and a **shared LoRA** on the language backbone, so multiple tasks share one model while keeping their own signal processing.
 
 This repository contains the full **language-side pipeline**: benchmark preprocessing, QA data assembly, training, and evaluation. The task-specific EEG encoder is an external dependency (see [External EEG encoder](#external-eeg-encoder)).
 
-## Architecture
+## 🏗️ Architecture
 
 <p align="center">
   <img src="assets/framework.png" alt="Overall framework of EEG-HealthLLM" width="95%">
@@ -24,14 +25,14 @@ This repository contains the full **language-side pipeline**: benchmark preproce
 
 The framework maps continuous EEG into EEG tokens through a task-specific adapter, then feeds them as conditioning tokens to the frozen Phi-3 backbone, which generates a closed-set answer for each task.
 
-## What's Included
+## 📦 What's Included
 
 - **Unified multi-task training & evaluation** — one model handles five EEG tasks with a shared language-side LoRA and per-task EEG routes.
 - **Task-specific EEG adapters** — configurable signal-side alignment per task (`configs/unified_routes_5tasks.json`).
 - **EEG-HealthBench** — a five-task benchmark with dataset-specific preprocessing and QA assembly scripts.
 - **Pinned environment** — reproducible dependency lists under `environment/`.
 
-## Repository Structure
+## 📂 Repository Structure
 
 ```text
 ├── src/EEG-HealthLLM/       # Model, training, and evaluation code
@@ -52,19 +53,20 @@ The framework maps continuous EEG into EEG tokens through a task-specific adapte
 └── DATA_SPLITS.md           # Human-readable benchmark split summary
 ```
 
-## Installation
+## ⚙️ Installation
 
 ```bash
 pip install -r "environment/requirements.txt"
 ```
 
-A CUDA-capable GPU with `bfloat16` support is recommended. To also rebuild task QA data from raw recordings, install the preprocessing extras:
+> [!NOTE]
+> A CUDA-capable GPU with `bfloat16` support is recommended. To also rebuild task QA data from raw recordings, install the preprocessing extras:
 
 ```bash
 pip install -r "environment/requirements-preprocess.txt"
 ```
 
-## Model Weights
+## 🧬 Model Weights
 
 Download the released language-side adapter and five task-specific EEG adapters:
 
@@ -82,11 +84,13 @@ hf download microsoft/Phi-3-mini-4k-instruct \
 
 ### External EEG encoder
 
-The task-specific EEG encoder implementation is **not included** in this release. The released checkpoints contain parameters only. Training and evaluation require a compatible external implementation at `shared/model/EEGEncoder.py` that exports an `EEGEncoder` class (see [`src/EEG-HealthLLM/shared/model/README.md`](src/EEG-HealthLLM/shared/model/README.md)).
+> [!IMPORTANT]
+> The task-specific EEG encoder implementation is **not included** in this release. The released checkpoints contain parameters only. Training and evaluation require a compatible external implementation at `shared/model/EEGEncoder.py` that exports an `EEGEncoder` class (see [`src/EEG-HealthLLM/shared/model/README.md`](src/EEG-HealthLLM/shared/model/README.md)).
 
-## Data Preparation
+## 🗂️ Data Preparation
 
-Raw EEG recordings are **not redistributed**. Obtain each dataset from its official source, then run the corresponding preprocessing pipeline under `EEG-HealthBench/preprocess/`:
+> [!IMPORTANT]
+> Raw EEG recordings are **not redistributed**. Obtain each dataset from its official source, then run the corresponding preprocessing pipeline under `EEG-HealthBench/preprocess/`:
 
 ```bash
 EEG_DATA_ROOT=/path/to/processed_eeg \
@@ -95,7 +99,7 @@ EEG_DATA_ROOT=/path/to/processed_eeg \
 
 This writes portable QA files to `EEG-HealthBench/qa/` by default.
 
-## Usage
+## 🚀 Usage
 
 ### Training
 
@@ -133,7 +137,7 @@ EEG_DATA_ROOT=/path/to/processed_eeg \
 
 Valid task names are `epilepsy`, `mumtaz`, `gad7`, `phq9`, and `seed`. Hyperparameters and paths are configurable via `src/EEG-HealthLLM/scripts/unified_env.sh`.
 
-## Benchmark
+## 🎯 Benchmark
 
 EEG-HealthBench unifies five EEG health-assessment tasks under a single closed-set QA format:
 
@@ -151,32 +155,28 @@ EEG-HealthBench unifies five EEG health-assessment tasks under a single closed-s
 
 Each task uses a fixed subject-independent split (test subjects are never used for training or validation), and normalization statistics are estimated from training data only. See [`DATA_SPLITS.md`](DATA_SPLITS.md) and [`EEG-HealthBench/README.md`](EEG-HealthBench/README.md).
 
-## Results
+## 📈 Results
 
 <p align="center">
   <img src="assets/main_results.png" alt="Task-level BAC comparison on EEG-HealthBench" width="90%">
 </p>
 
-On EEG-HealthBench, the unified framework reaches **69.58%** average balanced accuracy, outperforming independent single-task LoRA adaptation (+1.88% BAC) while reducing the language-side adapter footprint by 80%.
+<p align="center">
+  <strong>69.58%</strong> average BAC &nbsp;·&nbsp; <strong>+1.88%</strong> over single-task LoRA &nbsp;·&nbsp; <strong>−80%</strong> adapter footprint
+</p>
 
-## License
+## 📄 License
 
-Released for research and reproducibility. Not a medical device — do not use as a substitute for clinical diagnosis or professional medical judgment.
+Released for research and reproducibility.
 
-## Citation
+> [!CAUTION]
+> Not a medical device — do not use as a substitute for clinical diagnosis or professional medical judgment.
 
-```bibtex
-@article{eeghealthllm,
-  title  = {EEG-HealthLLM: Hierarchical Adaptation of Large Language Models
-            for Unified Heterogeneous EEG Health Assessment},
-  author = {Ruidong Ma and Jisheng Dang and Ronghao Lin and Bimei Wang and
-            Jingwen Zhao and Wenjun Ma and Wei-Shi Zheng and Meng Wang and
-            Qi Tian and Tat-Seng Chua},
-  note   = {Full metadata pending publication},
-}
-```
-
----
+<br>
+<div align="center">
+  <strong>🇨🇳 中文版 · Chinese Version</strong>
+</div>
+<br>
 
 <div align="center">
 
@@ -186,13 +186,13 @@ Released for research and reproducibility. Not a medical device — do not use a
 
 </div>
 
-## 项目简介
+## 🧠 项目简介
 
 EEG-HealthLLM 通过统一语言接口，将多模态大模型（Phi-3）适配到五个异构 EEG 健康评估任务上。它使用**任务专属 EEG 适配器**完成信号侧对齐，并在语言骨干上注入**共享 LoRA**，使多个任务共享同一模型、同时保留各自的信号处理。
 
 本仓库包含完整的**语言侧流水线**：基准预处理、QA 数据组装、训练与评估。任务专属的 EEG 编码器为外部依赖（见 [外部 EEG 编码器](#外部-eeg-编码器)）。
 
-## 架构
+## 🏗️ 架构
 
 <p align="center">
   <img src="assets/framework.png" alt="EEG-HealthLLM 整体框架" width="95%">
@@ -200,14 +200,14 @@ EEG-HealthLLM 通过统一语言接口，将多模态大模型（Phi-3）适配�
 
 框架将连续 EEG 经任务专属适配器映射为 EEG token，作为冻结 Phi-3 骨干的条件 token，为每个任务生成闭集答案。
 
-## 包含内容
+## 📦 包含内容
 
 - **统一多任务训练与评估** —— 单模型处理五个 EEG 任务，共享语言侧 LoRA，各任务独立 EEG 路由。
 - **任务专属 EEG 适配器** —— 每个任务的信号侧对齐可配置（`configs/unified_routes_5tasks.json`）。
 - **EEG-HealthBench** —— 五任务基准，含各数据集的预处理与 QA 组装脚本。
 - **固定依赖环境** —— `environment/` 下提供可复现的依赖清单。
 
-## 仓库结构
+## 📂 仓库结构
 
 ```text
 ├── src/EEG-HealthLLM/       # 模型、训练与评估代码
@@ -228,19 +228,20 @@ EEG-HealthLLM 通过统一语言接口，将多模态大模型（Phi-3）适配�
 └── DATA_SPLITS.md           # 易读的基准划分摘要
 ```
 
-## 安装
+## ⚙️ 安装
 
 ```bash
 pip install -r "environment/requirements.txt"
 ```
 
-建议使用支持 `bfloat16` 的 CUDA GPU。如需从原始记录重建任务 QA 数据，额外安装预处理依赖：
+> [!NOTE]
+> 建议使用支持 `bfloat16` 的 CUDA GPU。如需从原始记录重建任务 QA 数据，额外安装预处理依赖：
 
 ```bash
 pip install -r "environment/requirements-preprocess.txt"
 ```
 
-## 模型权重
+## 🧬 模型权重
 
 下载公开的语言侧适配器与五个任务专属 EEG 适配器：
 
@@ -258,11 +259,13 @@ hf download microsoft/Phi-3-mini-4k-instruct \
 
 ### 外部 EEG 编码器
 
-本发布**不包含**任务专属 EEG 编码器的实现，公开的 checkpoint 仅含参数。训练与评估需要一个兼容的外部实现，位于 `shared/model/EEGEncoder.py`，导出 `EEGEncoder` 类（见 [`src/EEG-HealthLLM/shared/model/README.md`](src/EEG-HealthLLM/shared/model/README.md)）。
+> [!IMPORTANT]
+> 本发布**不包含**任务专属 EEG 编码器的实现，公开的 checkpoint 仅含参数。训练与评估需要一个兼容的外部实现，位于 `shared/model/EEGEncoder.py`，导出 `EEGEncoder` 类（见 [`src/EEG-HealthLLM/shared/model/README.md`](src/EEG-HealthLLM/shared/model/README.md)）。
 
-## 数据准备
+## 🗂️ 数据准备
 
-原始 EEG 记录**不随仓库分发**。请从各数据集官方渠道获取，然后运行 `EEG-HealthBench/preprocess/` 下对应的预处理流水线：
+> [!IMPORTANT]
+> 原始 EEG 记录**不随仓库分发**。请从各数据集官方渠道获取，然后运行 `EEG-HealthBench/preprocess/` 下对应的预处理流水线：
 
 ```bash
 EEG_DATA_ROOT=/path/to/processed_eeg \
@@ -271,7 +274,7 @@ EEG_DATA_ROOT=/path/to/processed_eeg \
 
 生成的 QA 文件默认写入 `EEG-HealthBench/qa/`。
 
-## 使用说明
+## 🚀 使用说明
 
 ### 训练
 
@@ -309,7 +312,7 @@ EEG_DATA_ROOT=/path/to/processed_eeg \
 
 任务名可选 `epilepsy`、`mumtaz`、`gad7`、`phq9`、`seed`。超参数与路径可通过 `src/EEG-HealthLLM/scripts/unified_env.sh` 配置。
 
-## 基准
+## 🎯 基准
 
 EEG-HealthBench 将五个 EEG 健康评估任务统一到单一的闭集问答格式下：
 
@@ -327,27 +330,19 @@ EEG-HealthBench 将五个 EEG 健康评估任务统一到单一的闭集问答�
 
 每个任务使用固定的受试者独立划分（测试受试者不参与训练与验证），归一化统计量仅由训练数据估计。详见 [`DATA_SPLITS.md`](DATA_SPLITS.md) 与 [`EEG-HealthBench/README.md`](EEG-HealthBench/README.md)。
 
-## 结果
+## 📈 结果
 
 <p align="center">
   <img src="assets/main_results.png" alt="EEG-HealthBench 上的任务级 BAC 对比" width="90%">
 </p>
 
-在 EEG-HealthBench 上，统一框架取得 **69.58%** 的平均平衡准确率，优于独立的单任务 LoRA 适配（+1.88% BAC），语言侧适配器占用减少 80%。
+<p align="center">
+  <strong>69.58%</strong> 平均 BAC &nbsp;·&nbsp; 较单任务 LoRA <strong>+1.88%</strong> &nbsp;·&nbsp; 适配器占用 <strong>−80%</strong>
+</p>
 
-## 许可
+## 📄 许可
 
-仅用于研究与可复现性。本项目不是医疗设备，请勿作为临床诊断或专业医学判断的替代品。
+仅用于研究与可复现性。
 
-## 引用
-
-```bibtex
-@article{eeghealthllm,
-  title  = {EEG-HealthLLM: Hierarchical Adaptation of Large Language Models
-            for Unified Heterogeneous EEG Health Assessment},
-  author = {Ruidong Ma and Jisheng Dang and Ronghao Lin and Bimei Wang and
-            Jingwen Zhao and Wenjun Ma and Wei-Shi Zheng and Meng Wang and
-            Qi Tian and Tat-Seng Chua},
-  note   = {Full metadata pending publication},
-}
-```
+> [!CAUTION]
+> 本项目不是医疗设备，请勿作为临床诊断或专业医学判断的替代品。

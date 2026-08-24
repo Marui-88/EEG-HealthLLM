@@ -28,7 +28,3 @@ EEG_DATA_ROOT=/path/to/processed_eeg \
 ```
 
 This writes portable QA files to `EEG-HealthBench/qa/` by default. Each QA record contains the task route, question-answer pair, label, and a relative EEG path or indexed EEG reference; it does not embed raw EEG signals.
-
-## Citation and access
-
-Please cite the accompanying EEG-HealthLLM paper and the original source dataset publications. Do not redistribute source recordings or derived files unless their respective licences permit it.
