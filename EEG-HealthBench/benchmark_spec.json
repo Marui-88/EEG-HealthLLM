@@ -27,7 +27,7 @@
       "dataset": "Young-adult EEG (GAD-7)",
       "task": "anxiety-risk assessment",
       "labels": ["no", "yes"],
-      "channels": 19,
+      "channels": 14,
       "sampling_rate_hz": 200,
       "window_seconds": 5,
       "expected_samples": {"train": 1380, "val": 420, "test": 480}
@@ -36,7 +36,7 @@
       "dataset": "Young-adult EEG (PHQ-9)",
       "task": "depressive-symptom risk assessment",
       "labels": ["no", "yes"],
-      "channels": 19,
+      "channels": 14,
       "sampling_rate_hz": 200,
       "window_seconds": 5,
       "expected_samples": {"train": 1140, "val": 360, "test": 360}

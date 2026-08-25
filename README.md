@@ -149,8 +149,8 @@ EEG-HealthBench unifies five EEG health-assessment tasks under a single closed-s
 | --- | --- | --- | ---: | ---: | --- | ---: |
 | Epilepsy | CHB-MIT | Epileptic seizure detection | 21 | 256 | no / yes | 1,782 / 442 / 496 |
 | Mumtaz | Mumtaz2017 | Major depressive disorder | 19 | 200 | no / yes | 4,265 / 1,427 / 1,391 |
-| GAD-7 | Young-adult EEG | Anxiety-risk assessment | 19 | 200 | no / yes | 1,380 / 420 / 480 |
-| PHQ-9 | Young-adult EEG | Depressive-symptom risk | 19 | 200 | no / yes | 1,140 / 360 / 360 |
+| GAD-7 | Young-adult EEG | Anxiety-risk assessment | 14 | 200 | no / yes | 1,380 / 420 / 480 |
+| PHQ-9 | Young-adult EEG | Depressive-symptom risk | 14 | 200 | no / yes | 1,140 / 360 / 360 |
 | SEED | SEED | Emotional-state assessment | 62 | 200 | negative / neutral / positive | 36,153 / 12,051 / 12,051 |
 
 Each task uses a fixed subject-independent split (test subjects are never used for training or validation), and normalization statistics are estimated from training data only. See [`DATA_SPLITS.md`](DATA_SPLITS.md) and [`EEG-HealthBench/README.md`](EEG-HealthBench/README.md).
@@ -324,8 +324,8 @@ EEG-HealthBench 将五个 EEG 健康评估任务统一到单一的闭集问答�
 | --- | --- | --- | ---: | ---: | --- | ---: |
 | Epilepsy | CHB-MIT | 癫痫发作检测 | 21 | 256 | no / yes | 1,782 / 442 / 496 |
 | Mumtaz | Mumtaz2017 | 重度抑郁障碍 | 19 | 200 | no / yes | 4,265 / 1,427 / 1,391 |
-| GAD-7 | 青年成人 EEG | 焦虑风险评估 | 19 | 200 | no / yes | 1,380 / 420 / 480 |
-| PHQ-9 | 青年成人 EEG | 抑郁症状风险 | 19 | 200 | no / yes | 1,140 / 360 / 360 |
+| GAD-7 | 青年成人 EEG | 焦虑风险评估 | 14 | 200 | no / yes | 1,380 / 420 / 480 |
+| PHQ-9 | 青年成人 EEG | 抑郁症状风险 | 14 | 200 | no / yes | 1,140 / 360 / 360 |
 | SEED | SEED | 情绪状态评估 | 62 | 200 | negative / neutral / positive | 36,153 / 12,051 / 12,051 |
 
 每个任务使用固定的受试者独立划分（测试受试者不参与训练与验证），归一化统计量仅由训练数据估计。详见 [`DATA_SPLITS.md`](DATA_SPLITS.md) 与 [`EEG-HealthBench/README.md`](EEG-HealthBench/README.md)。

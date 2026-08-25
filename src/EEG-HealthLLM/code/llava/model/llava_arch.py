@@ -117,7 +117,11 @@ def _strip_prefix(sd: dict, prefix: str) -> dict:
     return out
 
 
-def _load_hf_eeg_submodules_into_module(module: nn.Module, hf_dir: str) -> int:
+def _load_hf_eeg_submodules_into_module(
+    module: nn.Module,
+    hf_dir: str,
+    route_name: Optional[str] = None,
+) -> int:
     """ Stage1/1.5 HF  eeg_encoder / eeg_projector / global_eeg_projector  module."""
     from safetensors.torch import load_file
 
@@ -143,6 +147,17 @@ def _load_hf_eeg_submodules_into_module(module: nn.Module, hf_dir: str) -> int:
             if k.startswith(pfx):
                 sub = k[len("model.") :]
                 break
+        if sub is None and route_name:
+            # Released checkpoints store the per-task encoder under the
+            # `model.eeg_routes.<task>.*` namespace; map it back onto the
+            # route module's flat `eeg_encoder.*` / projector keys.
+            rpfx = f"model.eeg_routes.{route_name}."
+            if k.startswith(rpfx):
+                rest = k[len(rpfx) :]
+                for spfx in ("eeg_encoder.", "eeg_projector.", "global_eeg_projector."):
+                    if rest.startswith(spfx):
+                        sub = rest
+                        break
         if sub is None or sub not in sd:
             continue
         if sd[sub].shape != v.shape:
@@ -158,14 +173,14 @@ def _load_hf_eeg_submodules_into_module(module: nn.Module, hf_dir: str) -> int:
 
 def _build_eeg_modules_from_manifest(
     manifest_path: str,
-    eeg_encoder_checkpoint: str,
+    eeg_encoder_checkpoint: Optional[str],
     *,
     hidden_size: int,
     eeg_hf_shape_hint_dir: Optional[str] = None,
 ) -> Tuple[nn.Module, EegMlpProjector, EegMlpProjector, dict, str]:
     if not os.path.isfile(manifest_path):
         raise FileNotFoundError(f"eeg manifest : {manifest_path}")
-    if not os.path.isfile(eeg_encoder_checkpoint):
+    if eeg_encoder_checkpoint and not os.path.isfile(eeg_encoder_checkpoint):
         raise FileNotFoundError(f"EEGEncoder checkpoint : {eeg_encoder_checkpoint}")
 
     with open(manifest_path, "r", encoding="utf-8") as f:
@@ -216,7 +231,10 @@ def _build_eeg_modules_from_manifest(
     dparams["n_classes"] = len(manifest.get("label_mapping", {})) or 2
 
     eeg_encoder = EEGEncoder(**dparams)
-    miss, unexpected = _load_eeg_encoder_weights(eeg_encoder, eeg_encoder_checkpoint)
+    miss: List[str] = []
+    unexpected: List[str] = []
+    if eeg_encoder_checkpoint and os.path.isfile(eeg_encoder_checkpoint):
+        miss, unexpected = _load_eeg_encoder_weights(eeg_encoder, eeg_encoder_checkpoint)
 
     eeg_dim = int(manifest.get("eeg_token_dim", dparams.get("emb_size", 40)))
     global_in = int(manifest.get("eeg_encoder_global_feat_dim", 2 * int(dparams.get("emb_size", 40))))
@@ -285,8 +303,8 @@ class EEGRouteModule(nn.Module):
         )
         return load_msg
 
-    def load_hf_weights(self, hf_dir: str) -> int:
-        return _load_hf_eeg_submodules_into_module(self, hf_dir)
+    def load_hf_weights(self, hf_dir: str, route_name: Optional[str] = None) -> int:
+        return _load_hf_eeg_submodules_into_module(self, hf_dir, route_name=route_name)
 
     def encode(self, eegs: torch.Tensor, tgt_dtype: torch.dtype) -> torch.Tensor:
         if self.eeg_encoder is None or self.eeg_projector is None or self.global_eeg_projector is None:
@@ -461,7 +479,7 @@ class LlavaMetaModel:
         for name, rc in routes_cfg.items():
             route_mod = EEGRouteModule()
             manifest_path = resolve_route_path(rc["manifest"])
-            checkpoint_path = resolve_route_path(rc["eeg_encoder_checkpoint"])
+            checkpoint_path = resolve_route_path(rc.get("eeg_encoder_checkpoint"))
             hint = resolve_route_path(rc.get("hf_projector_dir"))
             load_msg = route_mod.build_from_manifest(
                 manifest_path,
@@ -470,7 +488,7 @@ class LlavaMetaModel:
                 eeg_global_mode=rc.get("eeg_global_mode", "global_plus_seq"),
                 eeg_hf_shape_hint_dir=hint if hint and os.path.isdir(hint) else None,
             )
-            n_hf = route_mod.load_hf_weights(hint) if hint else 0
+            n_hf = route_mod.load_hf_weights(hint, route_name=name) if hint else 0
             route_mod.eval()
             route_mod.requires_grad_(False)
             modules[name] = route_mod
